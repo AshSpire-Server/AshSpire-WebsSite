@@ -504,32 +504,29 @@
 
       .site-footer {
         border-top: 1px solid var(--line);
-        background: #0a0d12;
+        background: #070d14;
+        color: #a4a9b5;
+        font-size: 0.76rem;
       }
 
       .footer-inner {
-        display: grid;
         width: min(1120px, calc(100% - 2.5rem));
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 2rem;
         margin: 0 auto;
-        padding: 1.75rem 0;
-        color: var(--muted);
+        padding: 1.5rem 0;
       }
 
       .footer-nav ul {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem 1.25rem;
+        gap: 0.35rem 1.25rem;
         margin: 0;
         padding: 0;
         list-style: none;
       }
 
       .footer-nav a {
-        color: #d1d5dc;
-        font-size: 0.82rem;
+        color: #c4c7cf;
+        transition: color 160ms ease;
       }
 
       .footer-nav a:hover {
@@ -537,12 +534,20 @@
       }
 
       .footer-meta {
-        text-align: right;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 1.25rem;
+        margin-top: 1.1rem;
       }
 
       .footer-meta p {
-        margin: 0.2rem 0;
-        font-size: 0.76rem;
+        margin: 0;
+      }
+
+      .footer-copyright,
+      .footer-description {
+        color: #8f98a3;
       }
 
       @media (max-width: 850px) {
@@ -601,14 +606,6 @@
           grid-template-columns: 1fr;
         }
 
-        .footer-inner {
-          grid-template-columns: 1fr;
-          gap: 1.25rem;
-        }
-
-        .footer-meta {
-          text-align: left;
-        }
       }
     </style>
   </head>
@@ -619,7 +616,7 @@
       </a>
       <nav class="nav-links" aria-label="Main navigation">
         <a href="play.html">Play</a>
-        <a href="team.html" aria-current="page">Team/Supporters</a>
+        <a href="team-supporters.html" aria-current="page">Team/Supporters</a>
         <a href="faq.html">FAQ</a>
         <a class="discord-link" href="https://discord.gg/YFMvYcFEGk" target="_blank" rel="noopener noreferrer" aria-label="Discord">
           <svg class="discord-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -830,14 +827,13 @@
         <nav class="footer-nav" aria-label="Footer">
           <ul>
             <li><a href="play.html">Play</a></li>
-            <li><a href="team.html">Team/Supporters</a></li>
-            <li><a href="faq.html">FAQ</a></li>
+            <li><a href="team-supporters.html">Team/Supporters</a></li>
             <li><a href="https://discord.gg/YFMvYcFEGk" target="_blank" rel="noopener noreferrer">Discord</a></li>
           </ul>
         </nav>
         <div class="footer-meta">
-          <p>© 2026 AshSpire</p>
-          <p>AshSpire is a community Minecraft server hub.</p>
+          <p class="footer-copyright">© 2026 AshSpire</p>
+          <p class="footer-description">AshSpire is a community Minecraft server hub.</p>
         </div>
       </div>
     </footer>
