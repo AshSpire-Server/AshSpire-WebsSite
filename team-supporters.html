@@ -406,10 +406,27 @@
 
       .support-actions {
         display: flex;
+        flex: 1;
         flex-wrap: wrap;
         justify-content: center;
         gap: 0.65rem;
+        margin-top: 0;
+      }
+
+      .support-footer {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.75rem;
         margin-top: 1.25rem;
+      }
+
+      .support-gif {
+        display: block;
+        width: 5.5rem;
+        height: 4.25rem;
+        flex: 0 0 auto;
+        object-fit: contain;
       }
 
       .support-link {
@@ -606,6 +623,17 @@
           grid-template-columns: 1fr;
         }
 
+      }
+
+      @media (max-width: 560px) {
+        .support-footer {
+          gap: 0.5rem;
+        }
+
+        .support-gif {
+          width: 4rem;
+          height: 3.25rem;
+        }
       }
     </style>
   </head>
@@ -808,8 +836,11 @@
               seasons and keep building a place worth coming back to.
             </p>
           </div>
-          <div class="support-actions">
-            <a class="support-link" href="https://ko-fi.com/ashspire" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
+          <div class="support-footer">
+            <img class="support-gif" src="assets/cuh.gif" alt="">
+            <div class="support-actions">
+              <a class="support-link" href="https://ko-fi.com/ashspire" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
+            </div>
           </div>
         </article>
         <article class="support-card">
