@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Template — AshSpire</title>
+    <title>AshSpire Template</title>
     <style>
       :root {
         color-scheme: dark;
@@ -253,6 +253,7 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="mobile-navigation.css">
   </head>
   <body>
     <header class="topbar">
@@ -263,6 +264,13 @@
         <a href="play.html">Play</a>
         <a href="team-supporters.html">Team/Supporters</a>
         <a href="faq.html">FAQ</a>
+        <details class="social-menu" open>
+          <summary aria-label="Social links, Discord, and server status">
+            <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </summary>
+          <span class="social-menu-content">
         <a class="discord-link" href="https://discord.gg/YFMvYcFEGk" target="_blank" rel="noopener noreferrer" aria-label="Discord">
           <svg class="discord-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M20.317 4.369A19.791 19.791 0 0 0 15.43 2.95l-.24.48a18.27 18.27 0 0 1 4.37 1.418 16.476 16.476 0 0 0-3.347-1.025 13.24 13.24 0 0 0-1.58-.188c-.22.384-.479.899-.657 1.31a17.965 17.965 0 0 1-5.352 0 12.58 12.58 0 0 0-.657-1.31 13.213 13.213 0 0 0-1.58.188 16.476 16.476 0 0 0-3.347 1.025 18.27 18.27 0 0 1 4.37-1.418l-.24-.48a19.791 19.791 0 0 0-4.887 1.419C.61 8.288-.184 12.093.058 15.846a19.9 19.9 0 0 0 6.03 3.054l1.31-2.154a12.96 12.96 0 0 1-2.06-.985l.49-.382a14.247 14.247 0 0 0 12.344 0l.49.382a12.96 12.96 0 0 1-2.06.985l1.31 2.154a19.9 19.9 0 0 0 6.03-3.054c.287-4.347-.736-8.116-3.625-11.477ZM8.02 14.524c-1.02 0-1.86-.937-1.86-2.091 0-1.154.823-2.091 1.86-2.091 1.046 0 1.876.946 1.86 2.091 0 1.154-.823 2.091-1.86 2.091Zm7.96 0c-1.02 0-1.86-.937-1.86-2.091 0-1.154.823-2.091 1.86-2.091 1.046 0 1.876.946 1.86 2.091 0 1.154-.823 2.091-1.86 2.091Z"/>
@@ -287,6 +295,8 @@
             <path d="M4 3h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 9h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2ZM7 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3ZM7 14.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>
           </svg>
         </span>
+          </span>
+        </details>
       </nav>
     </header>
     <main></main>

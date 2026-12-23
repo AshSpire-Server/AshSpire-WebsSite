@@ -45,6 +45,24 @@ window.ASHSPIRE_CONFIG = Object.freeze({
 })();
 
 (() => {
+  const socialMenus = document.querySelectorAll(".social-menu");
+  if (!socialMenus.length) {
+    return;
+  }
+
+  const mobileBreakpoint = window.matchMedia("(max-width: 850px)");
+
+  function updateSocialMenus(event) {
+    socialMenus.forEach((menu) => {
+      menu.open = !event.matches;
+    });
+  }
+
+  updateSocialMenus(mobileBreakpoint);
+  mobileBreakpoint.addEventListener("change", updateSocialMenus);
+})();
+
+(() => {
   const statusElement = document.querySelector(".server-status");
   if (!statusElement) {
     return;
