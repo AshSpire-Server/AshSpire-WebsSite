@@ -3,7 +3,7 @@ window.ASHSPIRE_CONFIG = Object.freeze({
     address: "",
   }),
   downloads: Object.freeze({
-    folderUrl: "/ModPacks/",
+    githubContentsUrl: "https://api.github.com/repos/AshSpire-Server/AshSpire-WebsSite/contents/ModPacks",
     curseforge: Object.freeze({
       extension: ".zip",
       label: "CurseForge",

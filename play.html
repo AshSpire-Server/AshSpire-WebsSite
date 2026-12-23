@@ -548,41 +548,19 @@
         return 0;
       }
 
-      function formatListingSize(sizeText) {
-        const match = sizeText.match(/^(\d+(?:\.\d+)?)\s*(K|M|G|T)?B?$/i);
-        if (!match) {
-          return sizeText;
-        }
+      function findLatestDownload(files, extension, variant) {
+        return files
+          .filter((file) => {
+            if (file.type !== "file" || typeof file.name !== "string") {
+              return false;
+            }
 
-        const unit = match[2]?.toUpperCase() ?? "B";
-        return `${match[1]} ${unit === "B" ? "B" : `${unit}B`}`;
-      }
-
-      function findLatestDownload(html, extension, variant) {
-        const documentFragment = new DOMParser().parseFromString(html, "text/html");
-        const files = [...documentFragment.querySelectorAll("a[href]")]
-          .map((link) => {
-            const href = link.getAttribute("href");
-            const filename = decodeURIComponent(href.split("/").pop() ?? "");
-            const row = link.closest("tr");
-            const sizeCell = row
-              ? [...row.querySelectorAll("td")].find((cell) =>
-                  /^\d+(?:\.\d+)?\s*(?:K|M|G|T)?B?$/.test(cell.textContent.trim()),
-                )
-              : null;
-            return {
-              href,
-              filename,
-              sizeText: formatListingSize(sizeCell?.textContent.trim() ?? ""),
-            };
+            const filename = file.name.toLowerCase();
+            return filename.startsWith(`${variant}-`)
+              && filename.endsWith(extension.toLowerCase())
+              && /\d/.test(filename);
           })
-          .filter(({ filename }) => {
-            const normalizedFilename = filename.toLowerCase();
-            return normalizedFilename.endsWith(extension.toLowerCase())
-              && normalizedFilename.startsWith(`${variant}-`);
-          });
-
-        return files.sort((a, b) => compareVersionStrings(b.filename, a.filename))[0];
+          .sort((a, b) => compareVersionStrings(b.name, a.name))[0];
       }
 
       function formatBytes(bytes) {
@@ -594,19 +572,6 @@
         const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
         const value = bytes / (1024 ** index);
         return `${value.toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
-      }
-
-      async function getFileSize(url) {
-        try {
-          const response = await fetch(url, { method: "HEAD" });
-          if (!response.ok) {
-            return "";
-          }
-
-          return formatBytes(Number(response.headers.get("content-length")));
-        } catch {
-          return "";
-        }
       }
 
       function setDownloadUnavailable(type, message) {
@@ -622,7 +587,7 @@
 
       async function loadDownloads() {
         const downloadConfig = window.ASHSPIRE_CONFIG?.downloads;
-        if (!downloadConfig?.folderUrl) {
+        if (!downloadConfig?.githubContentsUrl) {
           for (const type of ["curseforge-lite", "curseforge-full", "modrinth-lite", "modrinth-full"]) {
             setDownloadUnavailable(type, "Download folder is not configured.");
           }
@@ -630,39 +595,46 @@
         }
 
         try {
-          const response = await fetch(downloadConfig.folderUrl);
+          const response = await fetch(downloadConfig.githubContentsUrl);
           if (!response.ok) {
-            throw new Error(`Download folder request failed with HTTP ${response.status}`);
+            throw new Error(`GitHub modpack folder request failed with HTTP ${response.status}`);
           }
 
-          const html = await response.text();
+          const files = await response.json();
+          if (!Array.isArray(files)) {
+            throw new Error("GitHub modpack folder response must be a JSON array.");
+          }
+
           for (const platform of ["curseforge", "modrinth"]) {
             for (const variant of ["lite", "full"]) {
               const type = `${platform}-${variant}`;
-              const file = findLatestDownload(html, downloadConfig[platform].extension, variant);
-            const link = document.querySelector(`[data-download-link="${type}"]`);
-            const status = document.querySelector(`[data-download-status="${type}"]`);
-            const size = document.querySelector(`[data-download-size="${type}"]`);
+              const file = findLatestDownload(files, downloadConfig[platform].extension, variant);
+              const link = document.querySelector(`[data-download-link="${type}"]`);
+              const status = document.querySelector(`[data-download-status="${type}"]`);
+              const size = document.querySelector(`[data-download-size="${type}"]`);
 
-            if (!file) {
+              if (!file) {
                 setDownloadUnavailable(type, `No ${downloadConfig[platform].label} ${downloadConfig.variants[variant]} file found.`);
-              continue;
-            }
+                continue;
+              }
 
-            const fileUrl = new URL(file.href, new URL(downloadConfig.folderUrl, window.location.href)).href;
-            link.removeAttribute("aria-disabled");
-            link.href = fileUrl;
+              if (!file.download_url) {
+                setDownloadUnavailable(type, `${file.name} does not have a download URL.`);
+                continue;
+              }
+
+              link.removeAttribute("aria-disabled");
+              link.href = file.download_url;
               link.textContent = `Download ${downloadConfig[platform].label} ${downloadConfig.variants[variant]}`;
-            status.textContent = `Latest: ${file.filename}`;
-            size.textContent = file.sizeText
-              ? `Size: ${file.sizeText}`
-              : `Size: ${(await getFileSize(fileUrl)) || "unavailable"}`;
+              status.textContent = `Latest: ${file.name}`;
+              size.textContent = `Size: ${formatBytes(Number(file.size)) || "unavailable"}`;
             }
           }
         } catch (error) {
           console.warn("Unable to load AshSpire downloads:", error);
+          const message = error instanceof Error ? error.message : String(error);
           for (const type of ["curseforge-lite", "curseforge-full", "modrinth-lite", "modrinth-full"]) {
-            setDownloadUnavailable(type, "Downloads are unavailable.");
+            setDownloadUnavailable(type, `Downloads are unavailable: ${message}`);
           }
         }
       }
