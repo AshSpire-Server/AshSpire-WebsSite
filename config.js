@@ -182,3 +182,135 @@ window.ASHSPIRE_CONFIG = Object.freeze({
 
   pingAshSpireServer();
 })();
+
+(() => {
+  const music = new Audio("assets/itzbyc-daybreak.mp3");
+  music.id = "ashspire-background-music";
+  music.hidden = true;
+  document.body.append(music);
+  music.loop = true;
+  music.preload = "auto";
+  music.volume = 0.25;
+
+  const playPreferenceKey = "ashspireMusicEnabled";
+  const positionKey = "ashspireMusicPosition";
+  let shouldPlay = sessionStorage.getItem(playPreferenceKey) !== "false";
+
+  const playerStyles = document.createElement("style");
+  playerStyles.textContent = `
+    .background-music-toggle {
+      position: fixed;
+      z-index: 1000;
+      right: 1rem;
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      display: grid;
+      width: 2.75rem;
+      height: 2.75rem;
+      place-items: center;
+      border: 1px solid #3b424c;
+      border-radius: 50%;
+      padding: 0;
+      background: #10131a;
+      color: #f4f3ee;
+      cursor: pointer;
+    }
+
+    .background-music-toggle svg {
+      display: block;
+      width: 1rem;
+      height: 1rem;
+      fill: currentColor;
+    }
+
+    .background-music-toggle:hover {
+      border-color: #c4f06b;
+    }
+
+    .background-music-toggle:focus-visible {
+      outline: 2px solid #c4f06b;
+      outline-offset: 3px;
+    }
+  `;
+  document.head.append(playerStyles);
+
+  const button = document.createElement("button");
+  button.className = "background-music-toggle";
+  button.type = "button";
+  button.setAttribute("aria-pressed", "false");
+  button.setAttribute("aria-label", "Play background music");
+  button.title = "Play background music";
+  const playIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"></path></svg>';
+  const pauseIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"></path></svg>';
+  button.innerHTML = playIcon;
+  button.addEventListener("click", () => {
+    if (music.paused) {
+      shouldPlay = true;
+      sessionStorage.setItem(playPreferenceKey, "true");
+      void startMusic();
+      return;
+    }
+
+    shouldPlay = false;
+    sessionStorage.setItem(playPreferenceKey, "false");
+    music.pause();
+    updateButton();
+  });
+  document.body.append(button);
+
+  function updateButton() {
+    const isPlaying = !music.paused;
+    const label = isPlaying ? "Pause background music" : "Play background music";
+    button.innerHTML = isPlaying ? pauseIcon : playIcon;
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.setAttribute("aria-pressed", String(isPlaying));
+  }
+
+  async function startMusic() {
+    try {
+      await music.play();
+      updateButton();
+    } catch (error) {
+      if (error.name === "NotAllowedError") {
+        updateButton();
+        return;
+      }
+
+      console.error("Unable to start AshSpire background music:", error);
+      button.textContent = "Music unavailable";
+      button.setAttribute("aria-label", "Music unavailable");
+      button.title = "Music unavailable";
+      button.disabled = true;
+    }
+  }
+
+  music.addEventListener("error", () => {
+    console.error("Unable to load AshSpire background music:", music.error);
+    button.textContent = "Music unavailable";
+    button.setAttribute("aria-label", "Music unavailable");
+    button.title = "Music unavailable";
+    button.disabled = true;
+  });
+  music.addEventListener("play", updateButton);
+  music.addEventListener("pause", updateButton);
+
+  const savedPosition = Number(sessionStorage.getItem(positionKey));
+  if (Number.isFinite(savedPosition) && savedPosition > 0) {
+    music.addEventListener("loadedmetadata", () => {
+      if (savedPosition < music.duration) {
+        music.currentTime = savedPosition;
+      }
+    }, { once: true });
+  }
+
+  window.addEventListener("pagehide", () => {
+    sessionStorage.setItem(playPreferenceKey, String(shouldPlay));
+    if (Number.isFinite(music.currentTime)) {
+      sessionStorage.setItem(positionKey, String(music.currentTime));
+    }
+  });
+
+  if (shouldPlay) {
+    void startMusic();
+  }
+})();
