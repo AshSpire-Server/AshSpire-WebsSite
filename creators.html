@@ -232,7 +232,85 @@
 
       .world-list {
         display: grid;
+        gap: 1.5rem;
         padding-top: 1.75rem;
+      }
+
+      .soundtrack-player-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+        justify-items: center;
+        gap: 2rem;
+      }
+
+      .soundtrack-player-card {
+        display: flex;
+        width: 100%;
+        max-width: 15rem;
+        min-height: 10rem;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        border: 3px solid #2b3547;
+        padding: 0.65rem;
+        background: #181b25;
+        text-align: center;
+      }
+
+      .soundtrack-player-head {
+        width: 4.5rem;
+        height: 4.5rem;
+        margin-bottom: 0.35rem;
+        border: 0;
+        object-fit: cover;
+        image-rendering: pixelated;
+        background: #252b34;
+      }
+
+      .soundtrack-player-details {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .soundtrack-player-name {
+        margin: 0;
+        overflow: hidden;
+        color: #f4f3ee;
+        font-size: 1rem;
+        font-weight: 800;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .soundtrack-player-discord {
+        max-width: 100%;
+        margin: 0;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 0.7rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .soundtrack-player-role {
+        margin: 0.05rem 0 0;
+        color: #f4f3ee;
+        font-size: 0.82rem;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .soundtrack-player-details a {
+        color: #4da8ff;
+        font-weight: 700;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+      }
+
+      .soundtrack-player-details a:hover {
+        color: #82c4ff;
       }
 
       .world-row {
@@ -585,6 +663,28 @@
               <p class="world-credit">image · created by @oyster_clam on discord</p>
             </div>
           </article>
+          <div class="soundtrack-player-grid" aria-label="Soundtrack player">
+            <article class="soundtrack-player-card">
+              <p class="soundtrack-player-role">Creator</p>
+              <img class="soundtrack-player-head" src="https://mc-heads.net/avatar/Ironboy1510" alt="Minecraft head for Ironboy1510">
+              <div class="soundtrack-player-details">
+                <p class="soundtrack-player-name">Ironboy1510</p>
+                <p class="soundtrack-player-discord">@liam_streaming</p>
+                <a href="https://www.twitch.tv/1liamttv1" target="_blank" rel="noopener noreferrer">Twitch</a>
+                <a href="https://www.youtube.com/@Gaminguy15" target="_blank" rel="noopener noreferrer">YouTube</a>
+              </div>
+            </article>
+            <article class="soundtrack-player-card">
+              <p class="soundtrack-player-role">Creator</p>
+              <img class="soundtrack-player-head" src="https://mc-heads.net/avatar/PuppetOyster" alt="Minecraft head for PuppetOyster">
+              <div class="soundtrack-player-details">
+                <p class="soundtrack-player-name">PuppetOyster</p>
+                <p class="soundtrack-player-discord">@oyster_clam</p>
+                <a href="https://www.youtube.com/@OysterClam" target="_blank" rel="noopener noreferrer">YouTube</a>
+                <a href="https://www.twitch.tv/puppet_oyster" target="_blank" rel="noopener noreferrer">Twitch</a>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
       <section class="support-content" aria-label="Support AshSpire">
