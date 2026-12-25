@@ -22,7 +22,8 @@ jobs:
         run: |
           curl -f -s -H "Authorization: Bearer $PEBBLE_API_KEY" \
                -H "Accept: application/json" \
-               "https://pebblehost.com" \
+               "https://pebblehost.com/api/client/servers/$PEBBLE_SERVER_ID/files/contents?file=%2Fwhitelist.json
+" \
                -o whitelist_raw.json
 
           COUNT=$(jq 'length' whitelist_raw.json)
