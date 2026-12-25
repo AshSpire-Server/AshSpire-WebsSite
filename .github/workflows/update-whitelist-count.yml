@@ -19,7 +19,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Fetch whitelist and overwrite count file
+      - name: Fetch whitelist and update config
         env:
           WHITELIST_API_URL: https://ashspire-whitelist-api.slimshadyv80.workers.dev
         run: |
@@ -47,8 +47,17 @@ jobs:
               throw new Error("Whitelist API response has no supported player list or count");
             }
 
-            fs.writeFileSync("whitelist-count.txt", `${count}\n`, "utf8");
-            console.log(`Updated whitelist-count.txt to ${count}`);
+            const configPath = "config.js";
+            const source = fs.readFileSync(configPath, "utf8");
+            const pattern = /(\bwhitelistCount:\s*)\d+(\s*,)/g;
+            const matches = [...source.matchAll(pattern)];
+            if (matches.length !== 1) {
+              throw new Error(`Expected one whitelistCount setting in ${configPath}, found ${matches.length}`);
+            }
+
+            const updated = source.replace(pattern, (_, prefix, suffix) => `${prefix}${count}${suffix}`);
+            fs.writeFileSync(configPath, updated, "utf8");
+            console.log(`Updated whitelistCount in ${configPath} to ${count}`);
           }
 
           updateWhitelistCount().catch((error) => {
@@ -59,10 +68,10 @@ jobs:
 
       - name: Commit updated count
         run: |
-          if ! git diff --quiet -- whitelist-count.txt; then
+          if ! git diff --quiet -- config.js; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add whitelist-count.txt
+            git add config.js
             git commit -m "Whitelist Count Updated"
             git push
           else

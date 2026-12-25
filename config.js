@@ -1,7 +1,7 @@
 window.ASHSPIRE_CONFIG = Object.freeze({
   server: Object.freeze({
     address: "45.143.198.58:25571",
-    whitelistCountFile: "whitelist-count.txt",
+    whitelistCount: 4,
   }),
   downloads: Object.freeze({
     githubContentsUrl: "https://api.github.com/repos/AshSpire-Server/AshSpire-WebsSite/contents/ModPacks",
@@ -204,44 +204,19 @@ window.ASHSPIRE_CONFIG = Object.freeze({
     return;
   }
 
-  async function loadWhitelistCount() {
-    const countFile = window.ASHSPIRE_CONFIG.server.whitelistCountFile?.trim();
-    if (!countFile) {
-      return;
-    }
-
-    try {
-      const countUrl = new URL(countFile, window.location.href);
-      countUrl.searchParams.set("_", Date.now());
-      const response = await fetch(countUrl, { cache: "no-store" });
-      if (!response.ok) {
-        throw new Error(`Whitelist count request failed with HTTP ${response.status}`);
-      }
-
-      const countText = (await response.text()).trim();
-      if (!/^(0|[1-9]\d*)$/.test(countText)) {
-        throw new Error("Whitelist count file does not contain a valid non-negative integer");
-      }
-
-      const count = Number(countText);
-      if (!Number.isSafeInteger(count)) {
-        throw new Error("Whitelist count is outside the supported integer range");
-      }
-
-      const label = `${count} ${count === 1 ? "player" : "players"} and counting`;
-      whitelistElement.textContent = label;
-
-      if (serverStats) {
-        const onlineText = document.querySelector("#home-online-count")?.textContent || "0 online now";
-        serverStats.setAttribute("aria-label", `${label}, ${onlineText}`);
-      }
-    } catch (error) {
-      console.warn("Unable to load AshSpire whitelist count:", error);
-      whitelistElement.textContent = "0 players and counting";
-    }
+  const count = window.ASHSPIRE_CONFIG.server.whitelistCount;
+  if (!Number.isSafeInteger(count) || count < 0) {
+    console.warn("AshSpire whitelist count must be a non-negative integer.");
+    return;
   }
 
-  loadWhitelistCount();
+  const label = `${count} ${count === 1 ? "player" : "players"} and counting`;
+  whitelistElement.textContent = label;
+
+  if (serverStats) {
+    const onlineText = document.querySelector("#home-online-count")?.textContent || "0 online now";
+    serverStats.setAttribute("aria-label", `${label}, ${onlineText}`);
+  }
 })();
 
 (() => {
