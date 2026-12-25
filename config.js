@@ -1,7 +1,7 @@
 window.ASHSPIRE_CONFIG = Object.freeze({
   server: Object.freeze({
     address: "45.143.198.58:25571",
-    WhiteListApi: "https://ashspire-whitelist-api.slimshadyv80.workers.dev",
+    whitelistCountFile: "whitelist-count.txt",
   }),
   downloads: Object.freeze({
     githubContentsUrl: "https://api.github.com/repos/AshSpire-Server/AshSpire-WebsSite/contents/ModPacks",
@@ -205,33 +205,29 @@ window.ASHSPIRE_CONFIG = Object.freeze({
   }
 
   async function loadWhitelistCount() {
-    const whitelistUrl = window.ASHSPIRE_CONFIG.server.WhiteListApi?.trim();
-    if (!whitelistUrl) {
+    const countFile = window.ASHSPIRE_CONFIG.server.whitelistCountFile?.trim();
+    if (!countFile) {
       return;
     }
 
     try {
-      const response = await fetch(whitelistUrl);
+      const countUrl = new URL(countFile, window.location.href);
+      countUrl.searchParams.set("_", Date.now());
+      const response = await fetch(countUrl, { cache: "no-store" });
       if (!response.ok) {
-        throw new Error(`Whitelist request failed with HTTP ${response.status}`);
+        throw new Error(`Whitelist count request failed with HTTP ${response.status}`);
       }
 
-      const data = await response.json();
-      let entries;
-
-      if (Array.isArray(data)) {
-        entries = data;
-      } else if (Array.isArray(data.whitelist)) {
-        entries = data.whitelist;
-      } else if (Array.isArray(data.players)) {
-        entries = data.players;
-      } else if (Number.isFinite(Number(data.count))) {
-        entries = { count: Number(data.count) };
-      } else {
-        throw new Error("Whitelist response has no supported player list or count");
+      const countText = (await response.text()).trim();
+      if (!/^(0|[1-9]\d*)$/.test(countText)) {
+        throw new Error("Whitelist count file does not contain a valid non-negative integer");
       }
 
-      const count = entries.count ?? entries.length;
+      const count = Number(countText);
+      if (!Number.isSafeInteger(count)) {
+        throw new Error("Whitelist count is outside the supported integer range");
+      }
+
       const label = `${count} ${count === 1 ? "player" : "players"} and counting`;
       whitelistElement.textContent = label;
 
@@ -240,7 +236,7 @@ window.ASHSPIRE_CONFIG = Object.freeze({
         serverStats.setAttribute("aria-label", `${label}, ${onlineText}`);
       }
     } catch (error) {
-      console.warn("Unable to load AshSpire whitelist:", error);
+      console.warn("Unable to load AshSpire whitelist count:", error);
       whitelistElement.textContent = "0 players and counting";
     }
   }

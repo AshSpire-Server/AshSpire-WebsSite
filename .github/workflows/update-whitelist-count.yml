@@ -1,0 +1,70 @@
+name: Update whitelist count
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-whitelist-count
+  cancel-in-progress: false
+
+jobs:
+  update-count:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Fetch whitelist and overwrite count file
+        env:
+          WHITELIST_API_URL: https://ashspire-whitelist-api.slimshadyv80.workers.dev
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+
+          async function updateWhitelistCount() {
+            const response = await fetch(process.env.WHITELIST_API_URL);
+            if (!response.ok) {
+              throw new Error(`Whitelist API request failed with HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+            let count;
+
+            if (Array.isArray(data)) {
+              count = data.length;
+            } else if (Array.isArray(data.whitelist)) {
+              count = data.whitelist.length;
+            } else if (Array.isArray(data.players)) {
+              count = data.players.length;
+            } else if (Number.isSafeInteger(data.count) && data.count >= 0) {
+              count = data.count;
+            } else {
+              throw new Error("Whitelist API response has no supported player list or count");
+            }
+
+            fs.writeFileSync("whitelist-count.txt", `${count}\n`, "utf8");
+            console.log(`Updated whitelist-count.txt to ${count}`);
+          }
+
+          updateWhitelistCount().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
+          NODE
+
+      - name: Commit updated count
+        run: |
+          if ! git diff --quiet -- whitelist-count.txt; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add whitelist-count.txt
+            git commit -m "Whitelist Count Updated"
+            git push
+          else
+            echo "Whitelist count has not changed."
+          fi
