@@ -20,10 +20,10 @@ jobs:
           PEBBLE_API_KEY: ${{ secrets.PEBBLE_API_KEY }}
           PEBBLE_SERVER_ID: ${{ secrets.PEBBLE_SERVER_ID }}
         run: |
-          curl -f -s -H "Authorization: Bearer $PEBBLE_API_KEY" \
-               -H "Accept: application/json" \
-               "https://pebblehost.com/api/client/servers/$PEBBLE_SERVER_ID/files/contents?file=%2Fwhitelist.json
-" \
+       curl -f -s -H "Authorization: Bearer $PEBBLE_API_KEY" \
+            -H "Accept: application/json" \
+            "https://pebblehost.com" \
+            -o whitelist_raw.json
                -o whitelist_raw.json
 
           COUNT=$(jq 'length' whitelist_raw.json)
