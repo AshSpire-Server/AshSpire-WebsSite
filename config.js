@@ -1,6 +1,7 @@
 window.ASHSPIRE_CONFIG = Object.freeze({
   server: Object.freeze({
-    address: "",
+    address: "45.143.198.58:25571",
+    WhiteListApi: "https://ashspire-whitelist-api.slimshadyv80.workers.dev",
   }),
   downloads: Object.freeze({
     githubContentsUrl: "https://api.github.com/repos/AshSpire-Server/AshSpire-WebsSite/contents/ModPacks",
@@ -128,8 +129,21 @@ window.ASHSPIRE_CONFIG = Object.freeze({
     statusElement.classList.toggle("online", online);
     statusElement.classList.toggle("offline", !online);
 
+    const homeOnlineCount = document.querySelector("#home-online-count");
+    const serverStats = document.querySelector(".server-stats");
+    if (homeOnlineCount) {
+      homeOnlineCount.textContent = `${online ? players : 0} online now`;
+    }
+    if (serverStats) {
+      const whitelistText = document.querySelector("#whitelist-player-count")?.textContent || "0 players and counting";
+      serverStats.setAttribute(
+        "aria-label",
+        `${whitelistText}, ${online ? players : 0} online now`,
+      );
+    }
+
     if (online) {
-      const label = `AshSpire Online, ${players} playing`;
+      const label = `${players} ${players === 1 ? "player" : "players"} Online`;
       statusElement.setAttribute("aria-label", label);
       if (tooltip.classList.contains("visible")) {
         tooltip.textContent = label;
@@ -181,6 +195,57 @@ window.ASHSPIRE_CONFIG = Object.freeze({
   }
 
   pingAshSpireServer();
+})();
+
+(() => {
+  const whitelistElement = document.querySelector("#whitelist-player-count");
+  const serverStats = document.querySelector(".server-stats");
+  if (!whitelistElement) {
+    return;
+  }
+
+  async function loadWhitelistCount() {
+    const whitelistUrl = window.ASHSPIRE_CONFIG.server.WhiteListApi?.trim();
+    if (!whitelistUrl) {
+      return;
+    }
+
+    try {
+      const response = await fetch(whitelistUrl);
+      if (!response.ok) {
+        throw new Error(`Whitelist request failed with HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      let entries;
+
+      if (Array.isArray(data)) {
+        entries = data;
+      } else if (Array.isArray(data.whitelist)) {
+        entries = data.whitelist;
+      } else if (Array.isArray(data.players)) {
+        entries = data.players;
+      } else if (Number.isFinite(Number(data.count))) {
+        entries = { count: Number(data.count) };
+      } else {
+        throw new Error("Whitelist response has no supported player list or count");
+      }
+
+      const count = entries.count ?? entries.length;
+      const label = `${count} ${count === 1 ? "player" : "players"} and counting`;
+      whitelistElement.textContent = label;
+
+      if (serverStats) {
+        const onlineText = document.querySelector("#home-online-count")?.textContent || "0 online now";
+        serverStats.setAttribute("aria-label", `${label}, ${onlineText}`);
+      }
+    } catch (error) {
+      console.warn("Unable to load AshSpire whitelist:", error);
+      whitelistElement.textContent = "0 players and counting";
+    }
+  }
+
+  loadWhitelistCount();
 })();
 
 (() => {
