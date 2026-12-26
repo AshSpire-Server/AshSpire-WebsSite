@@ -1,7 +1,7 @@
 window.ASHSPIRE_CONFIG = Object.freeze({
   server: Object.freeze({
     address: "45.143.198.58:25571",
-    whitelistCount: 4,
+    whitelistCount: 5,
   }),
   downloads: Object.freeze({
     githubContentsUrl: "https://api.github.com/repos/AshSpire-Server/AshSpire-WebsSite/contents/ModPacks",
