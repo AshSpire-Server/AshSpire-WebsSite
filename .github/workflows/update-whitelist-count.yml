@@ -21,45 +21,31 @@ jobs:
 
       - name: Fetch whitelist and update config
         env:
-          PEBBLE_API_KEY: ${{ secrets.PEBBLE_API_KEY }}
-          PEBBLE_SERVER_ID: ${{ secrets.PEBBLE_SERVER_ID }}
+          WHITELIST_API_URL: https://ashspire-whitelist-api.slimshadyv80.workers.dev
         run: |
           node <<'NODE'
           const fs = require("node:fs");
 
           async function updateWhitelistCount() {
-            const apiKey = process.env.PEBBLE_API_KEY?.trim();
-            const serverId = process.env.PEBBLE_SERVER_ID?.trim();
-            if (!apiKey || !serverId) {
-              throw new Error("PEBBLE_API_KEY and PEBBLE_SERVER_ID repository secrets must be configured");
-            }
-
-            const whitelistUrl = new URL(
-              `/api/client/servers/${encodeURIComponent(serverId)}/files/contents`,
-              "https://pebblehost.com",
-            );
-            whitelistUrl.searchParams.set("file", "/whitelist.json");
-
-            const response = await fetch(whitelistUrl, {
-              headers: {
-                Authorization: `Bearer ${apiKey}`,
-                Accept: "application/json",
-              },
-            });
+            const response = await fetch(process.env.WHITELIST_API_URL);
             if (!response.ok) {
-              throw new Error(`PebbleHost whitelist request failed with HTTP ${response.status}`);
+              throw new Error(`Whitelist API request failed with HTTP ${response.status}`);
             }
 
-            let whitelist;
-            try {
-              whitelist = JSON.parse(await response.text());
-            } catch (error) {
-              throw new Error("PebbleHost whitelist response is not valid JSON", { cause: error });
+            const data = await response.json();
+            let count;
+
+            if (Array.isArray(data)) {
+              count = data.length;
+            } else if (Array.isArray(data.whitelist)) {
+              count = data.whitelist.length;
+            } else if (Array.isArray(data.players)) {
+              count = data.players.length;
+            } else if (Number.isSafeInteger(data.count) && data.count >= 0) {
+              count = data.count;
+            } else {
+              throw new Error("Whitelist API response has no supported player list or count");
             }
-            if (!Array.isArray(whitelist)) {
-              throw new Error("PebbleHost whitelist file must contain a JSON array");
-            }
-            const count = whitelist.length;
 
             const configPath = "config.js";
             const source = fs.readFileSync(configPath, "utf8");
