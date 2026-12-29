@@ -226,6 +226,7 @@ window.ASHSPIRE_CONFIG = Object.freeze({
   document.body.append(music);
   music.loop = true;
   music.preload = "auto";
+  music.autoplay = true;
   music.volume = 0.25;
 
   const playPreferenceKey = "ashspireMusicEnabled";
@@ -282,12 +283,14 @@ window.ASHSPIRE_CONFIG = Object.freeze({
     if (music.paused) {
       shouldPlay = true;
       sessionStorage.setItem(playPreferenceKey, "true");
-      void startMusic();
+      removeStartupInteractionFallback();
+      void startMusic(true);
       return;
     }
 
     shouldPlay = false;
     sessionStorage.setItem(playPreferenceKey, "false");
+    removeStartupInteractionFallback();
     music.pause();
     updateButton();
   });
@@ -302,12 +305,29 @@ window.ASHSPIRE_CONFIG = Object.freeze({
     button.setAttribute("aria-pressed", String(isPlaying));
   }
 
-  async function startMusic() {
+  async function startMusic(unmuteOnInteraction = false) {
     try {
+      if (unmuteOnInteraction) {
+        music.muted = false;
+      }
       await music.play();
+      removeStartupInteractionFallback();
       updateButton();
     } catch (error) {
       if (error.name === "NotAllowedError") {
+        if (unmuteOnInteraction) {
+          music.muted = true;
+        }
+        if (!unmuteOnInteraction && shouldPlay) {
+          try {
+            music.muted = true;
+            await music.play();
+            updateButton();
+            return;
+          } catch (fallbackError) {
+            console.error("Unable to start AshSpire background music:", fallbackError);
+          }
+        }
         updateButton();
         return;
       }
@@ -345,6 +365,35 @@ window.ASHSPIRE_CONFIG = Object.freeze({
       sessionStorage.setItem(positionKey, String(music.currentTime));
     }
   });
+
+  let startupFallbackBound = false;
+
+  function enableMusicOnInteraction() {
+    if (!shouldPlay) {
+      removeStartupInteractionFallback();
+      return;
+    }
+
+    void startMusic(true);
+  }
+
+  function removeStartupInteractionFallback() {
+    if (!startupFallbackBound) {
+      return;
+    }
+
+    document.removeEventListener("pointerdown", enableMusicOnInteraction, true);
+    document.removeEventListener("keydown", enableMusicOnInteraction, true);
+    document.removeEventListener("touchstart", enableMusicOnInteraction, true);
+    startupFallbackBound = false;
+  }
+
+  if (shouldPlay) {
+    document.addEventListener("pointerdown", enableMusicOnInteraction, { capture: true, passive: true });
+    document.addEventListener("keydown", enableMusicOnInteraction, { capture: true });
+    document.addEventListener("touchstart", enableMusicOnInteraction, { capture: true, passive: true });
+    startupFallbackBound = true;
+  }
 
   if (shouldPlay) {
     void startMusic();
