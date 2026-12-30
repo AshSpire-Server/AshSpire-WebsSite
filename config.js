@@ -13,10 +13,6 @@ window.ASHSPIRE_CONFIG = Object.freeze({
       extension: ".mrpack",
       label: "Modrinth",
     }),
-    variants: Object.freeze({
-      lite: "Lite",
-      full: "Full",
-    }),
   }),
   social: Object.freeze({
     youtube: "https://www.youtube.com/@ashspireserver",

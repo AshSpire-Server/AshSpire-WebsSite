@@ -483,34 +483,18 @@
           <h2 id="downloads-title">Downloads</h2>
           <p>Latest ModPack from AshSpire</p>
         </header>
-        <div class="download-grid">
+        <div class="download-grid"> 
           <article class="download-card">
-            <h3>CurseForge Lite</h3>
-            <p>The lite version is meant for low-end PCs/laptops.</p>
-            <p class="download-status" data-download-status="curseforge-lite">Checking for the latest file...</p>
-            <p class="download-size" data-download-size="curseforge-lite">Size unavailable</p>
-            <a class="download-link" data-download-link="curseforge-lite" href="#" aria-disabled="true">Unavailable</a>
+            <h3>CurseForge</h3>
+            <p class="download-status" data-download-status="curseforge">Checking for the latest file...</p>
+            <p class="download-size" data-download-size="curseforge">Size unavailable</p>
+            <a class="download-link" data-download-link="curseforge" href="#" aria-disabled="true">Unavailable</a>
           </article>
           <article class="download-card">
-            <h3>Modrinth Lite</h3>
-            <p>The lite version is meant for low-end PCs/laptops.</p>
-            <p class="download-status" data-download-status="modrinth-lite">Checking for the latest file...</p>
-            <p class="download-size" data-download-size="modrinth-lite">Size unavailable</p>
-            <a class="download-link" data-download-link="modrinth-lite" href="#" aria-disabled="true">Unavailable</a>
-          </article>
-          <article class="download-card">
-            <h3>CurseForge Full</h3>
-            <p>The full version is meant for high-end PCs/laptops.</p>
-            <p class="download-status" data-download-status="curseforge-full">Checking for the latest file...</p>
-            <p class="download-size" data-download-size="curseforge-full">Size unavailable</p>
-            <a class="download-link" data-download-link="curseforge-full" href="#" aria-disabled="true">Unavailable</a>
-          </article>
-          <article class="download-card">
-            <h3>Modrinth Full</h3>
-            <p>The full version is meant for high-end PCs/laptops.</p>
-            <p class="download-status" data-download-status="modrinth-full">Checking for the latest file...</p>
-            <p class="download-size" data-download-size="modrinth-full">Size unavailable</p>
-            <a class="download-link" data-download-link="modrinth-full" href="#" aria-disabled="true">Unavailable</a>
+            <h3>Modrinth</h3>
+            <p class="download-status" data-download-status="modrinth">Checking for the latest file...</p>
+            <p class="download-size" data-download-size="modrinth">Size unavailable</p>
+            <a class="download-link" data-download-link="modrinth" href="#" aria-disabled="true">Unavailable</a>
           </article>
         </div>
       </section>
@@ -549,7 +533,7 @@
         return 0;
       }
 
-      function findLatestDownload(files, extension, variant) {
+      function findLatestDownload(files, extension, platform) {
         return files
           .filter((file) => {
             if (file.type !== "file" || typeof file.name !== "string") {
@@ -557,7 +541,7 @@
             }
 
             const filename = file.name.toLowerCase();
-            return filename.startsWith(`${variant}-`)
+            return filename.startsWith(`${platform}-`)
               && filename.endsWith(extension.toLowerCase())
               && /\d/.test(filename);
           })
@@ -587,10 +571,11 @@
       }
 
       async function loadDownloads() {
+        const platforms = ["curseforge", "modrinth"];
         const downloadConfig = window.ASHSPIRE_CONFIG?.downloads;
         if (!downloadConfig?.githubContentsUrl) {
-          for (const type of ["curseforge-lite", "curseforge-full", "modrinth-lite", "modrinth-full"]) {
-            setDownloadUnavailable(type, "Download folder is not configured.");
+          for (const platform of platforms) {
+            setDownloadUnavailable(platform, "Download folder is not configured.");
           }
           return;
         }
@@ -606,36 +591,33 @@
             throw new Error("GitHub modpack folder response must be a JSON array.");
           }
 
-          for (const platform of ["curseforge", "modrinth"]) {
-            for (const variant of ["lite", "full"]) {
-              const type = `${platform}-${variant}`;
-              const file = findLatestDownload(files, downloadConfig[platform].extension, variant);
-              const link = document.querySelector(`[data-download-link="${type}"]`);
-              const status = document.querySelector(`[data-download-status="${type}"]`);
-              const size = document.querySelector(`[data-download-size="${type}"]`);
+          for (const platform of platforms) {
+            const { extension, label } = downloadConfig[platform];
+            const file = findLatestDownload(files, extension, platform);
 
-              if (!file) {
-                setDownloadUnavailable(type, `No ${downloadConfig[platform].label} ${downloadConfig.variants[variant]} file found.`);
-                continue;
-              }
-
-              if (!file.download_url) {
-                setDownloadUnavailable(type, `${file.name} does not have a download URL.`);
-                continue;
-              }
-
-              link.removeAttribute("aria-disabled");
-              link.href = file.download_url;
-              link.textContent = `Download ${downloadConfig[platform].label} ${downloadConfig.variants[variant]}`;
-              status.textContent = `Latest: ${file.name}`;
-              size.textContent = `Size: ${formatBytes(Number(file.size)) || "unavailable"}`;
+            if (!file) {
+              setDownloadUnavailable(platform, `No ${label} file found.`);
+              continue;
             }
+
+            if (!file.download_url) {
+              setDownloadUnavailable(platform, `${file.name} does not have a download URL.`);
+              continue;
+            }
+
+            const link = document.querySelector(`[data-download-link="${platform}"]`);
+            link.removeAttribute("aria-disabled");
+            link.href = file.download_url;
+            link.textContent = `Download ${label}`;
+            document.querySelector(`[data-download-status="${platform}"]`).textContent = `Latest: ${file.name}`;
+            document.querySelector(`[data-download-size="${platform}"]`).textContent =
+              `Size: ${formatBytes(Number(file.size)) || "unavailable"}`;
           }
         } catch (error) {
           console.warn("Unable to load AshSpire downloads:", error);
           const message = error instanceof Error ? error.message : String(error);
-          for (const type of ["curseforge-lite", "curseforge-full", "modrinth-lite", "modrinth-full"]) {
-            setDownloadUnavailable(type, `Downloads are unavailable: ${message}`);
+          for (const platform of platforms) {
+            setDownloadUnavailable(platform, `Downloads are unavailable: ${message}`);
           }
         }
       }
