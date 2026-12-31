@@ -314,6 +314,130 @@
         pointer-events: none;
       }
 
+      .eyebrow {
+        margin: 0 0 0.8rem;
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .support-content {
+        display: grid;
+        grid-template-columns: 0.78fr 1.22fr;
+        gap: 1rem;
+        margin-top: 1.5rem;
+      }
+
+      .support-card {
+        border: 1px solid var(--line);
+        padding: 2rem;
+        background: rgba(25, 30, 40, 0.78);
+      }
+
+      .support-card.primary {
+        display: flex;
+        position: relative;
+        min-height: 15rem;
+        flex-direction: column;
+        justify-content: space-between;
+        border-color: rgba(196, 240, 107, 0.22);
+        background:
+          linear-gradient(135deg, rgba(196, 240, 107, 0.09), transparent 62%),
+          rgba(25, 30, 40, 0.78);
+      }
+
+      .support-card h2,
+      .support-card h3 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 500;
+      }
+
+      .support-card h2 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        letter-spacing: -0.025em;
+      }
+
+      .support-card h3 {
+        font-size: 1.45rem;
+      }
+
+      .support-card p {
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .support-footer {
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-start;
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+      }
+
+      .support-gif {
+        display: block;
+        position: absolute;
+        bottom: -1.75rem;
+        left: -5rem;
+        width: 18rem;
+        height: 14rem;
+        object-fit: contain;
+      }
+
+      .support-actions {
+        position: relative;
+        z-index: 1;
+        margin-left: 8.5rem;
+      }
+
+      .support-link {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--accent);
+        padding: 0.68rem 1.1rem;
+        background: var(--accent);
+        color: #17200d;
+        font-size: 0.92rem;
+        font-weight: 800;
+      }
+
+      .support-link:hover {
+        filter: brightness(1.08);
+      }
+
+      .support-card ul {
+        display: grid;
+        gap: 0.85rem;
+        margin: 1.25rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .support-card li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 0.85rem;
+        color: #dfe3e8;
+      }
+
+      .support-card li:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .support-card li span {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
       .site-footer {
         border-top: 1px solid var(--line);
         background: #070d14;
@@ -404,6 +528,10 @@
           flex-direction: column;
           gap: 1.25rem;
         }
+
+        .support-content {
+          grid-template-columns: 1fr;
+        }
       }
 
       @media (max-width: 560px) {
@@ -415,6 +543,18 @@
           grid-template-columns: 1fr;
         }
 
+        .support-card {
+          padding: 1.5rem;
+        }
+
+        .support-gif {
+          bottom: -2.2rem;
+          left: -3.5rem;
+        }
+
+        .support-actions {
+          margin-left: 6.5rem;
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -497,6 +637,33 @@
             <a class="download-link" data-download-link="modrinth" href="#" aria-disabled="true">Unavailable</a>
           </article>
         </div>
+        <section class="support-content" aria-label="Support AshSpire">
+          <article class="support-card primary">
+            <div>
+              <p class="eyebrow">Support Us</p>
+              <h2>Help AshSpire grow.</h2>
+              <p>
+                Every contribution helps us upgrade the server, expand our
+                seasons and keep building a place worth coming back to.
+              </p>
+            </div>
+            <div class="support-footer">
+              <img class="support-gif" src="assets/cuh.gif" alt="">
+              <div class="support-actions">
+                <a class="support-link" href="https://ko-fi.com/ashspire" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
+              </div>
+            </div>
+          </article>
+          <article class="support-card">
+            <h3>Ways to get involved</h3>
+            <ul>
+              <li>Apply for a team role <span>Discord</span></li>
+              <li>Become a content creator <span>Community</span></li>
+              <li>Donate $5 or more <span>Ko-fi</span></li>
+              <li>Play and share AshSpire <span>Everyone</span></li>
+            </ul>
+          </article>
+        </section>
       </section>
     </main>
 
