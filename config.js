@@ -7,11 +7,11 @@ window.ASHSPIRE_CONFIG = Object.freeze({
     githubContentsUrl: "https://api.github.com/repos/AshSpire-Server/AshSpire-WebsSite/contents/ModPacks",
     curseforge: Object.freeze({
       extension: ".zip",
-      label: "CurseForge",
+      label: "AshSpire",
     }),
     modrinth: Object.freeze({
       extension: ".mrpack",
-      label: "Modrinth",
+      label: "AshSpire",
     }),
   }),
   social: Object.freeze({
