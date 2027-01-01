@@ -19,6 +19,7 @@ window.ASHSPIRE_CONFIG = Object.freeze({
     instagram: "https://www.instagram.com/ashspireserver/",
     tiktok: "https://www.tiktok.com/@ashspire.server",
     kofi: "https://ko-fi.com/ashspire",
+    bluemap: "http://ashspiresmpserver.my.pebble.host:8117",
   }),
 });
 
