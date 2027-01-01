@@ -700,7 +700,7 @@
         return 0;
       }
 
-      function findLatestDownload(files, extension, platform) {
+      function findLatestDownload(files, extension) {
         return files
           .filter((file) => {
             if (file.type !== "file" || typeof file.name !== "string") {
@@ -708,9 +708,7 @@
             }
 
             const filename = file.name.toLowerCase();
-            return filename.startsWith(`${platform}-`)
-              && filename.endsWith(extension.toLowerCase())
-              && /\d/.test(filename);
+            return filename.endsWith(extension.toLowerCase());
           })
           .sort((a, b) => compareVersionStrings(b.name, a.name))[0];
       }
@@ -760,7 +758,7 @@
 
           for (const platform of platforms) {
             const { extension, label } = downloadConfig[platform];
-            const file = findLatestDownload(files, extension, platform);
+            const file = findLatestDownload(files, extension);
 
             if (!file) {
               setDownloadUnavailable(platform, `No ${label} file found.`);
