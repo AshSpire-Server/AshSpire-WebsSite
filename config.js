@@ -220,15 +220,29 @@ window.ASHSPIRE_CONFIG = Object.freeze({
   const music = new Audio("assets/itzbyc-daybreak.mp3");
   music.id = "ashspire-background-music";
   music.hidden = true;
-  document.body.append(music);
   music.loop = true;
   music.preload = "auto";
-  music.autoplay = true;
   music.volume = 0.25;
 
   const playPreferenceKey = "ashspireMusicEnabled";
   const positionKey = "ashspireMusicPosition";
-  let shouldPlay = sessionStorage.getItem(playPreferenceKey) !== "false";
+  const savedPlayPreference = document.cookie
+    .split(";")
+    .map((cookie) => cookie.trim())
+    .find((cookie) => cookie.startsWith(`${playPreferenceKey}=`));
+  const legacyPlayPreference = sessionStorage.getItem(playPreferenceKey);
+  let shouldPlay = savedPlayPreference
+    ? savedPlayPreference === `${playPreferenceKey}=true`
+    : legacyPlayPreference !== "false";
+
+  function savePlayPreference() {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${playPreferenceKey}=${shouldPlay}; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
+  }
+
+  music.autoplay = shouldPlay;
+  document.body.append(music);
+  savePlayPreference();
 
   const playerStyles = document.createElement("style");
   playerStyles.textContent = `
@@ -279,14 +293,14 @@ window.ASHSPIRE_CONFIG = Object.freeze({
   button.addEventListener("click", () => {
     if (music.paused) {
       shouldPlay = true;
-      sessionStorage.setItem(playPreferenceKey, "true");
+      savePlayPreference();
       removeStartupInteractionFallback();
       void startMusic(true);
       return;
     }
 
     shouldPlay = false;
-    sessionStorage.setItem(playPreferenceKey, "false");
+    savePlayPreference();
     removeStartupInteractionFallback();
     music.pause();
     updateButton();
@@ -357,7 +371,6 @@ window.ASHSPIRE_CONFIG = Object.freeze({
   }
 
   window.addEventListener("pagehide", () => {
-    sessionStorage.setItem(playPreferenceKey, String(shouldPlay));
     if (Number.isFinite(music.currentTime)) {
       sessionStorage.setItem(positionKey, String(music.currentTime));
     }
